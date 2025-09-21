@@ -3,66 +3,60 @@ import {
   TouchableOpacity,
   Text,
   StyleSheet,
+  ActivityIndicator,
   ViewStyle,
   TextStyle,
-  ActivityIndicator,
 } from 'react-native';
-import { Colors, Typography, Spacing, BorderRadius } from '../../constants';
 
 interface ButtonProps {
-  onPress: () => void;
   title: string;
+  onPress: () => void;
   variant?: 'primary' | 'secondary' | 'ghost';
-  size?: 'large' | 'medium' | 'small';
-  disabled?: boolean;
   loading?: boolean;
-  style?: ViewStyle;
-  textStyle?: TextStyle;
+  disabled?: boolean;
+  testID?: string;
 }
 
-export const Button: React.FC<ButtonProps> = ({
-  onPress,
+const Button: React.FC<ButtonProps> = ({
   title,
+  onPress,
   variant = 'primary',
-  size = 'medium',
-  disabled = false,
   loading = false,
-  style,
-  textStyle,
+  disabled = false,
+  testID,
 }) => {
   const isDisabled = disabled || loading;
 
-  const buttonStyle = [
+  const buttonStyle: ViewStyle[] = [
     styles.base,
-    styles[variant],
-    styles[`${size}Size`],
+    variant === 'primary' && styles.primary,
+    variant === 'secondary' && styles.secondary,
+    variant === 'ghost' && styles.ghost,
     isDisabled && styles.disabled,
-    isDisabled && styles[`${variant}Disabled`],
-    style,
-  ];
+  ].filter(Boolean) as ViewStyle[];
 
-  const buttonTextStyle = [
+  const textStyle: TextStyle[] = [
     styles.text,
-    styles[`${variant}Text`],
-    styles[`${size}Text`],
-    isDisabled && styles.disabledText,
-    textStyle,
-  ];
+    variant === 'primary' && styles.primaryText,
+    variant === 'secondary' && styles.secondaryText,
+    variant === 'ghost' && styles.ghostText,
+  ].filter(Boolean) as TextStyle[];
 
   return (
     <TouchableOpacity
       style={buttonStyle}
       onPress={onPress}
-      activeOpacity={0.7}
       disabled={isDisabled}
+      activeOpacity={0.7}
+      testID={testID}
     >
       {loading ? (
         <ActivityIndicator
-          color={variant === 'primary' ? Colors.white : Colors.primary}
-          size="small"
+          color={variant === 'primary' ? '#FFFFFF' : '#3182F6'}
+          testID={testID ? `${testID}-loading` : 'button-loading'}
         />
       ) : (
-        <Text style={buttonTextStyle}>{title}</Text>
+        <Text style={textStyle}>{title}</Text>
       )}
     </TouchableOpacity>
   );
@@ -70,72 +64,38 @@ export const Button: React.FC<ButtonProps> = ({
 
 const styles = StyleSheet.create({
   base: {
-    alignItems: 'center',
+    minHeight: 48,
+    paddingHorizontal: 20,
+    borderRadius: 12,
     justifyContent: 'center',
-    borderRadius: BorderRadius.md,
+    alignItems: 'center',
   },
-
-  // Variants
   primary: {
-    backgroundColor: Colors.primary,
+    backgroundColor: '#3182F6',
   },
   secondary: {
-    backgroundColor: Colors.gray100,
+    backgroundColor: '#F2F4F6',
   },
   ghost: {
     backgroundColor: 'transparent',
   },
-
-  // Sizes
-  largeSize: {
-    paddingVertical: Spacing.lg,
-    paddingHorizontal: Spacing.xxl,
-    minHeight: 52,
-  },
-  mediumSize: {
-    paddingVertical: Spacing.md,
-    paddingHorizontal: Spacing.xl,
-    minHeight: 44,
-  },
-  smallSize: {
-    paddingVertical: Spacing.sm,
-    paddingHorizontal: Spacing.lg,
-    minHeight: 36,
-  },
-
-  // Text styles
-  text: {
-    ...Typography.button,
-  },
-  primaryText: {
-    color: Colors.white,
-  },
-  secondaryText: {
-    color: Colors.gray800,
-  },
-  ghostText: {
-    color: Colors.primary,
-  },
-
-  // Text sizes
-  largeText: {
-    ...Typography.button,
-  },
-  mediumText: {
-    ...Typography.button,
-  },
-  smallText: {
-    ...Typography.buttonSmall,
-  },
-
-  // Disabled states
   disabled: {
     opacity: 0.5,
   },
-  primaryDisabled: {},
-  secondaryDisabled: {},
-  ghostDisabled: {},
-  disabledText: {
-    opacity: 0.7,
+  text: {
+    fontSize: 16,
+    lineHeight: 24,
+    fontWeight: '600',
+  },
+  primaryText: {
+    color: '#FFFFFF',
+  },
+  secondaryText: {
+    color: '#191F28',
+  },
+  ghostText: {
+    color: '#3182F6',
   },
 });
+
+export default Button;

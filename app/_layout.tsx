@@ -9,8 +9,15 @@ export default function RootLayout() {
         <Stack.Screen
           name="index"
           options={{
-            title: 'Toss Style App',
+            title: 'ARGO',
             headerShown: false
+          }}
+        />
+        <Stack.Screen
+          name="create"
+          options={{
+            title: 'Create Question',
+            presentation: 'modal'
           }}
         />
       </Stack>

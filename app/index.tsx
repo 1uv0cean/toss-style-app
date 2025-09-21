@@ -1,45 +1,177 @@
-import { View, Text, StyleSheet, ScrollView, TouchableOpacity } from 'react-native';
+import React, { useState } from 'react';
+import {
+  View,
+  Text,
+  StyleSheet,
+  FlatList,
+  TouchableOpacity,
+  RefreshControl,
+  ActivityIndicator,
+} from 'react-native';
+import { router } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { Colors, Typography, Spacing, BorderRadius } from '../constants';
+import { StatusBar } from 'expo-status-bar';
+
+import { Question } from '../types/argo';
+import { useQuestions } from '../hooks/useQuestions';
+import { questionService } from '../services/questionService';
+import QuestionCard from '../components/features/QuestionCard';
+import Button from '../components/common/Button';
+import { Colors, Typography, Spacing } from '../constants';
+import { t } from '../locales';
+
+const CATEGORIES = [
+  { id: 'all', name: t('categories.all') },
+  { id: 'food', name: t('categories.food') },
+  { id: 'fashion', name: t('categories.fashion') },
+  { id: 'lifestyle', name: t('categories.lifestyle') },
+  { id: 'career', name: t('categories.career') },
+];
 
 export default function HomeScreen() {
+  const [selectedCategory, setSelectedCategory] = useState('all');
+
+  const {
+    questions,
+    loading,
+    error,
+    hasMore,
+    refresh,
+    loadMore,
+  } = useQuestions({
+    fetchFn: questionService.getQuestions,
+    category: selectedCategory,
+  });
+
+  const handleQuestionPress = (question: Question) => {
+    router.push(`/question/${question.id}`);
+  };
+
+  const handleCreatePress = () => {
+    router.push('/create');
+  };
+
+  const handleCategoryPress = (categoryId: string) => {
+    setSelectedCategory(categoryId);
+  };
+
+  const renderHeader = () => (
+    <View style={styles.header}>
+      <View style={styles.titleContainer}>
+        <Text style={styles.title}>ARGO</Text>
+        <Text style={styles.subtitle}>{t('messages.helpOthers')}</Text>
+      </View>
+
+      <Button
+        title={t('question.createQuestion')}
+        onPress={handleCreatePress}
+        variant="primary"
+      />
+    </View>
+  );
+
+  const renderCategoryFilter = () => (
+    <View style={styles.categoryContainer}>
+      <FlatList
+        data={CATEGORIES}
+        horizontal
+        showsHorizontalScrollIndicator={false}
+        keyExtractor={(item) => item.id}
+        contentContainerStyle={styles.categoryList}
+        renderItem={({ item }) => (
+          <TouchableOpacity
+            style={[
+              styles.categoryButton,
+              selectedCategory === item.id && styles.categoryButtonActive,
+            ]}
+            onPress={() => handleCategoryPress(item.id)}
+            activeOpacity={0.7}
+          >
+            <Text
+              style={[
+                styles.categoryText,
+                selectedCategory === item.id && styles.categoryTextActive,
+              ]}
+            >
+              {item.name}
+            </Text>
+          </TouchableOpacity>
+        )}
+      />
+    </View>
+  );
+
+  const renderQuestionItem = ({ item }: { item: Question }) => (
+    <QuestionCard question={item} onPress={handleQuestionPress} />
+  );
+
+  const renderLoadingFooter = () => {
+    if (!hasMore) return null;
+
+    return (
+      <View style={styles.loadingFooter}>
+        <ActivityIndicator color={Colors.primary} />
+      </View>
+    );
+  };
+
+  const renderEmptyState = () => (
+    <View style={styles.emptyState}>
+      <Text style={styles.emptyTitle}>{t('messages.emptyQuestions')}</Text>
+      <Text style={styles.emptyDescription}>
+        {t('messages.createFirstQuestion')}
+      </Text>
+      <Button
+        title={t('question.createQuestion')}
+        onPress={handleCreatePress}
+        variant="primary"
+      />
+    </View>
+  );
+
+  const renderError = () => (
+    <View style={styles.errorState}>
+      <Text style={styles.errorTitle}>{t('common.error')}</Text>
+      <Text style={styles.errorDescription}>
+        {error?.message || t('errors.unknownError')}
+      </Text>
+      <Button
+        title={t('common.retry')}
+        onPress={refresh}
+        variant="secondary"
+      />
+    </View>
+  );
+
   return (
     <SafeAreaView style={styles.container}>
-      <ScrollView style={styles.scrollView} showsVerticalScrollIndicator={false}>
-        <View style={styles.header}>
-          <Text style={styles.title}>토스 스타일 앱</Text>
-          <Text style={styles.subtitle}>깔끔하고 직관적인 디자인</Text>
-        </View>
+      <StatusBar style="dark" />
 
-        <View style={styles.section}>
-          <Text style={styles.sectionTitle}>시작하기</Text>
-
-          <TouchableOpacity style={styles.card} activeOpacity={0.7}>
-            <Text style={styles.cardTitle}>첫 번째 기능</Text>
-            <Text style={styles.cardDescription}>
-              여기에 첫 번째 기능에 대한 설명이 들어갑니다
-            </Text>
-          </TouchableOpacity>
-
-          <TouchableOpacity style={styles.card} activeOpacity={0.7}>
-            <Text style={styles.cardTitle}>두 번째 기능</Text>
-            <Text style={styles.cardDescription}>
-              여기에 두 번째 기능에 대한 설명이 들어갑니다
-            </Text>
-          </TouchableOpacity>
-
-          <TouchableOpacity style={styles.card} activeOpacity={0.7}>
-            <Text style={styles.cardTitle}>세 번째 기능</Text>
-            <Text style={styles.cardDescription}>
-              여기에 세 번째 기능에 대한 설명이 들어갑니다
-            </Text>
-          </TouchableOpacity>
-        </View>
-
-        <TouchableOpacity style={styles.primaryButton} activeOpacity={0.8}>
-          <Text style={styles.primaryButtonText}>시작하기</Text>
-        </TouchableOpacity>
-      </ScrollView>
+      <FlatList
+        data={questions}
+        renderItem={renderQuestionItem}
+        keyExtractor={(item) => item.id}
+        ListHeaderComponent={() => (
+          <>
+            {renderHeader()}
+            {renderCategoryFilter()}
+          </>
+        )}
+        ListEmptyComponent={loading ? null : error ? renderError() : renderEmptyState()}
+        ListFooterComponent={renderLoadingFooter()}
+        refreshControl={
+          <RefreshControl
+            refreshing={loading && questions.length === 0}
+            onRefresh={refresh}
+            colors={[Colors.primary]}
+            tintColor={Colors.primary}
+          />
+        }
+        onEndReached={loadMore}
+        onEndReachedThreshold={0.5}
+        showsVerticalScrollIndicator={false}
+        contentContainerStyle={questions.length === 0 ? styles.emptyContainer : undefined}
+      />
     </SafeAreaView>
   );
 }
@@ -47,67 +179,99 @@ export default function HomeScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: Colors.background,
+    backgroundColor: Colors.backgroundSecondary,
   },
-  scrollView: {
-    flex: 1,
+  emptyContainer: {
+    flexGrow: 1,
   },
   header: {
-    paddingHorizontal: Spacing.xl,
-    paddingTop: Spacing.xxl,
-    paddingBottom: Spacing.xxxl,
+    backgroundColor: Colors.white,
+    paddingHorizontal: Spacing.lg,
+    paddingVertical: Spacing.xl,
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    borderBottomWidth: 1,
+    borderBottomColor: Colors.gray200,
+  },
+  titleContainer: {
+    flex: 1,
   },
   title: {
     ...Typography.h1,
     color: Colors.gray900,
-    marginBottom: Spacing.sm,
-  },
-  subtitle: {
-    ...Typography.bodyLarge,
-    color: Colors.gray600,
-  },
-  section: {
-    paddingHorizontal: Spacing.xl,
-    marginBottom: Spacing.xxxl,
-  },
-  sectionTitle: {
-    ...Typography.h3,
-    color: Colors.gray900,
-    marginBottom: Spacing.lg,
-  },
-  card: {
-    backgroundColor: Colors.white,
-    borderRadius: BorderRadius.md,
-    padding: Spacing.lg,
-    marginBottom: Spacing.md,
-    shadowColor: Colors.shadow,
-    shadowOffset: {
-      width: 0,
-      height: 2,
-    },
-    shadowOpacity: 0.1,
-    shadowRadius: 8,
-    elevation: 4,
-  },
-  cardTitle: {
-    ...Typography.h4,
-    color: Colors.gray900,
     marginBottom: Spacing.xs,
   },
-  cardDescription: {
+  subtitle: {
     ...Typography.body,
     color: Colors.gray600,
   },
-  primaryButton: {
+  categoryContainer: {
+    backgroundColor: Colors.white,
+    paddingVertical: Spacing.md,
+    borderBottomWidth: 1,
+    borderBottomColor: Colors.gray200,
+  },
+  categoryList: {
+    paddingHorizontal: Spacing.lg,
+  },
+  categoryButton: {
+    paddingHorizontal: Spacing.lg,
+    paddingVertical: Spacing.sm,
+    borderRadius: 20,
+    marginRight: Spacing.sm,
+    backgroundColor: Colors.gray100,
+  },
+  categoryButtonActive: {
     backgroundColor: Colors.primary,
-    borderRadius: BorderRadius.md,
+  },
+  categoryText: {
+    ...Typography.bodySmall,
+    color: Colors.gray700,
+    fontWeight: '500',
+  },
+  categoryTextActive: {
+    color: Colors.white,
+    fontWeight: '600',
+  },
+  loadingFooter: {
     paddingVertical: Spacing.lg,
-    marginHorizontal: Spacing.xl,
-    marginBottom: Spacing.xxxl,
     alignItems: 'center',
   },
-  primaryButtonText: {
-    ...Typography.button,
-    color: Colors.white,
+  emptyState: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+    paddingHorizontal: Spacing.lg,
+  },
+  emptyTitle: {
+    ...Typography.h3,
+    color: Colors.gray800,
+    marginBottom: Spacing.sm,
+    textAlign: 'center',
+  },
+  emptyDescription: {
+    ...Typography.body,
+    color: Colors.gray600,
+    textAlign: 'center',
+    marginBottom: Spacing.xl,
+  },
+  errorState: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+    paddingHorizontal: Spacing.lg,
+  },
+  errorTitle: {
+    ...Typography.h3,
+    color: Colors.error,
+    marginBottom: Spacing.sm,
+    textAlign: 'center',
+  },
+  errorDescription: {
+    ...Typography.body,
+    color: Colors.gray600,
+    textAlign: 'center',
+    marginBottom: Spacing.xl,
   },
 });

@@ -10,9 +10,8 @@ export default function RootLayout() {
         <StatusBar style="dark" />
         <Stack>
           <Stack.Screen
-            name="index"
+            name="(tabs)"
             options={{
-              title: 'ARGO',
               headerShown: false
             }}
           />
@@ -23,10 +22,9 @@ export default function RootLayout() {
             }}
           />
           <Stack.Screen
-            name="create"
+            name="question"
             options={{
-              title: 'Create Question',
-              presentation: 'modal'
+              headerShown: false
             }}
           />
         </Stack>

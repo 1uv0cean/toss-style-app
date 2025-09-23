@@ -1,6 +1,6 @@
-import React, { createContext, useContext, useState, useEffect } from 'react';
-import AsyncStorage from '@react-native-async-storage/async-storage';
-import ApiService from '../services/api';
+import AsyncStorage from "@react-native-async-storage/async-storage";
+import React, { createContext, useContext, useEffect, useState } from "react";
+import ApiService from "../services/api";
 
 interface User {
   userId: string;
@@ -14,12 +14,24 @@ interface AuthContextType {
   user: User | null;
   isAuthenticated: boolean;
   isLoading: boolean;
-  login: (email: string, password: string) => Promise<{ success: boolean; error?: string }>;
-  register: (email: string, password: string, username: string) => Promise<{ success: boolean; error?: string }>;
+  login: (
+    email: string,
+    password: string
+  ) => Promise<{ success: boolean; error?: string }>;
+  register: (
+    email: string,
+    password: string,
+    username: string
+  ) => Promise<{ success: boolean; error?: string }>;
   logout: () => Promise<void>;
   checkAuthStatus: () => Promise<void>;
-  verifyEmail: (email: string, code: string) => Promise<{ success: boolean; error?: string }>;
-  resendVerificationCode: (email: string) => Promise<{ success: boolean; error?: string }>;
+  verifyEmail: (
+    email: string,
+    code: string
+  ) => Promise<{ success: boolean; error?: string }>;
+  resendVerificationCode: (
+    email: string
+  ) => Promise<{ success: boolean; error?: string }>;
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
@@ -27,20 +39,22 @@ const AuthContext = createContext<AuthContextType | undefined>(undefined);
 export const useAuth = () => {
   const context = useContext(AuthContext);
   if (context === undefined) {
-    throw new Error('useAuth must be used within an AuthProvider');
+    throw new Error("useAuth must be used within an AuthProvider");
   }
   return context;
 };
 
-export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
+export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({
+  children,
+}) => {
   const [user, setUser] = useState<User | null>(null);
   const [isLoading, setIsLoading] = useState(true);
 
   const checkAuthStatus = async () => {
     try {
       setIsLoading(true);
-      const token = await AsyncStorage.getItem('accessToken');
-      const userData = await AsyncStorage.getItem('user');
+      const token = await AsyncStorage.getItem("accessToken");
+      const userData = await AsyncStorage.getItem("user");
 
       if (token && userData) {
         const parsedUser = JSON.parse(userData);
@@ -49,7 +63,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         setUser(null);
       }
     } catch (error) {
-      console.error('Error checking auth status:', error);
+      console.error("Error checking auth status:", error);
       setUser(null);
     } finally {
       setIsLoading(false);
@@ -60,7 +74,10 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     checkAuthStatus();
   }, []);
 
-  const login = async (email: string, password: string): Promise<{ success: boolean; error?: string }> => {
+  const login = async (
+    email: string,
+    password: string
+  ): Promise<{ success: boolean; error?: string }> => {
     try {
       const response = await ApiService.login(email, password);
 
@@ -73,14 +90,18 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         return { success: true };
       }
 
-      return { success: false, error: 'Login failed' };
+      return { success: false, error: "Login failed" };
     } catch (error) {
-      console.error('Login error:', error);
-      return { success: false, error: 'Network error' };
+      console.error("Login error:", error);
+      return { success: false, error: "Network error" };
     }
   };
 
-  const register = async (email: string, password: string, username: string): Promise<{ success: boolean; error?: string }> => {
+  const register = async (
+    email: string,
+    password: string,
+    username: string
+  ): Promise<{ success: boolean; error?: string }> => {
     try {
       const response = await ApiService.register(email, password, username);
 
@@ -90,8 +111,8 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
       return { success: true };
     } catch (error) {
-      console.error('Register error:', error);
-      return { success: false, error: 'Network error' };
+      console.error("Register error:", error);
+      return { success: false, error: "Network error" };
     }
   };
 
@@ -100,11 +121,14 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       await ApiService.logout();
       setUser(null);
     } catch (error) {
-      console.error('Logout error:', error);
+      console.error("Logout error:", error);
     }
   };
 
-  const verifyEmail = async (email: string, code: string): Promise<{ success: boolean; error?: string }> => {
+  const verifyEmail = async (
+    email: string,
+    code: string
+  ): Promise<{ success: boolean; error?: string }> => {
     try {
       const response = await ApiService.verifyEmail(email, code);
 
@@ -114,12 +138,14 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
       return { success: true };
     } catch (error) {
-      console.error('Email verification error:', error);
-      return { success: false, error: 'Network error' };
+      console.error("Email verification error:", error);
+      return { success: false, error: "Network error" };
     }
   };
 
-  const resendVerificationCode = async (email: string): Promise<{ success: boolean; error?: string }> => {
+  const resendVerificationCode = async (
+    email: string
+  ): Promise<{ success: boolean; error?: string }> => {
     try {
       const response = await ApiService.resendVerificationCode(email);
 
@@ -129,8 +155,8 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
       return { success: true };
     } catch (error) {
-      console.error('Resend verification code error:', error);
-      return { success: false, error: 'Network error' };
+      console.error("Resend verification code error:", error);
+      return { success: false, error: "Network error" };
     }
   };
 

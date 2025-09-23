@@ -9,18 +9,17 @@ import {
   ActivityIndicator,
 } from 'react-native';
 import { router, useFocusEffect } from 'expo-router';
-import { SafeAreaView } from 'react-native-safe-area-context';
 import { StatusBar } from 'expo-status-bar';
 import { useCallback } from 'react';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { Question } from '../types/argo';
-import { useQuestions } from '../hooks/useQuestions';
-import { questionService } from '../services/questionService';
-import QuestionCard from '../components/features/QuestionCard';
-import Button from '../components/common/Button';
-import { Colors, Typography, Spacing } from '../constants';
-import { t } from '../locales';
-import { useAuthCheck } from '../hooks/useAuthCheck';
+import { Question } from '../../types/argo';
+import { useQuestions } from '../../hooks/useQuestions';
+import { questionService } from '../../services/questionService';
+import QuestionCard from '../../components/features/QuestionCard';
+import Button from '../../components/common/Button';
+import { Colors, Typography, Spacing } from '../../constants';
+import { t } from '../../locales';
 
 const CATEGORIES = [
   { id: 'all', name: t('categories.all') },
@@ -31,8 +30,8 @@ const CATEGORIES = [
 ];
 
 export default function HomeScreen() {
+  const insets = useSafeAreaInsets();
   const [selectedCategory, setSelectedCategory] = useState('all');
-  const { requireAuth } = useAuthCheck();
 
   const {
     questions,
@@ -47,15 +46,11 @@ export default function HomeScreen() {
   });
 
   const handleQuestionPress = (question: Question) => {
-    requireAuth(() => {
-      router.push(`/question/${question.id}`);
-    });
+    router.push(`/question/${question.id}`);
   };
 
   const handleCreatePress = () => {
-    requireAuth(() => {
-      router.push('/create');
-    });
+    router.push('/create');
   };
 
   const handleCategoryPress = (categoryId: string) => {
@@ -70,7 +65,7 @@ export default function HomeScreen() {
   );
 
   const renderHeader = () => (
-    <View style={styles.header}>
+    <View style={[styles.header, { paddingTop: insets.top + 20 }]}>
       <View style={styles.titleContainer}>
         <Text style={styles.title}>ARGO</Text>
         <Text style={styles.subtitle}>{t('messages.helpOthers')}</Text>
@@ -158,7 +153,7 @@ export default function HomeScreen() {
   );
 
   return (
-    <SafeAreaView style={styles.container}>
+    <View style={styles.container}>
       <StatusBar style="dark" />
 
       <FlatList
@@ -186,7 +181,7 @@ export default function HomeScreen() {
         showsVerticalScrollIndicator={false}
         contentContainerStyle={questions.length === 0 ? styles.emptyContainer : undefined}
       />
-    </SafeAreaView>
+    </View>
   );
 }
 
@@ -201,7 +196,7 @@ const styles = StyleSheet.create({
   header: {
     backgroundColor: Colors.white,
     paddingHorizontal: Spacing.lg,
-    paddingVertical: Spacing.xl,
+    paddingBottom: Spacing.xl,
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',

@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import {
   View,
   Text,
@@ -14,14 +14,13 @@ import { router } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { StatusBar } from 'expo-status-bar';
 
-import { CreateQuestionRequest, QuestionOption } from '../types/argo';
-import { questionService } from '../services/questionService';
-import Button from '../components/common/Button';
-import BountyDisplay from '../components/features/BountyDisplay';
-import { Colors, Typography, Spacing, BorderRadius } from '../constants';
-import { t } from '../locales';
-import { useAuth } from '../contexts/AuthContext';
-import { mapErrorToLocaleKey } from '../utils/errorMapping';
+import { CreateQuestionRequest, QuestionOption } from '../../types/argo';
+import { questionService } from '../../services/questionService';
+import Button from '../../components/common/Button';
+import BountyDisplay from '../../components/features/BountyDisplay';
+import { Colors, Typography, Spacing, BorderRadius } from '../../constants';
+import { t } from '../../locales';
+import { mapErrorToLocaleKey } from '../../utils/errorMapping';
 
 interface CreateQuestionForm {
   title: string;
@@ -51,7 +50,6 @@ const CATEGORY_OPTIONS = [
 ];
 
 export default function CreateQuestionScreen() {
-  const { isAuthenticated, isLoading } = useAuth();
   const [form, setForm] = useState<CreateQuestionForm>({
     title: '',
     description: '',
@@ -61,21 +59,6 @@ export default function CreateQuestionScreen() {
     category: 'OTHER',
   });
   const [loading, setLoading] = useState(false);
-
-  useEffect(() => {
-    if (!isLoading && !isAuthenticated) {
-      Alert.alert(
-        t('auth.loginRequired'),
-        t('auth.loginRequiredMessage'),
-        [
-          {
-            text: t('common.confirm'),
-            onPress: () => router.replace('/(auth)/login'),
-          },
-        ]
-      );
-    }
-  }, [isAuthenticated, isLoading]);
 
   const updateField = <K extends keyof CreateQuestionForm>(
     field: K,
@@ -119,19 +102,6 @@ export default function CreateQuestionScreen() {
   };
 
   const handleSubmit = async () => {
-    if (!isAuthenticated) {
-      Alert.alert(
-        t('auth.loginRequired'),
-        t('auth.loginRequiredMessage'),
-        [
-          {
-            text: t('common.confirm'),
-            onPress: () => router.replace('/(auth)/login'),
-          },
-        ]
-      );
-      return;
-    }
 
     if (!validateForm()) return;
 
@@ -331,7 +301,7 @@ export default function CreateQuestionScreen() {
   );
 
   return (
-    <SafeAreaView style={styles.container}>
+    <SafeAreaView style={styles.container} edges={['top']}>
       <StatusBar style="dark" />
       <KeyboardAvoidingView
         style={styles.container}

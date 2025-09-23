@@ -105,6 +105,7 @@ export default {
 
   question: {
     title: 'Question Title',
+    details: 'Question Details',
     description: 'Question Description',
     options: 'Options',
     bounty: 'Bounty',
@@ -135,6 +136,10 @@ export default {
     durationDescription: 'Set the voting deadline',
     createSuccess: 'Question created successfully!',
     createFailed: 'Failed to create question',
+    categoryDescription: 'Select a category for your question',
+    notFound: 'Question not found',
+    ownQuestion: 'You cannot vote on your own question',
+    votingClosed: 'Voting is closed for this question',
   },
 
   vote: {
@@ -158,6 +163,7 @@ export default {
     reward: 'Reward',
     earned: 'Earned',
     voted: 'Voted',
+    selectOption: 'Select an option to vote',
   },
 
   wallet: {
@@ -210,6 +216,7 @@ export default {
     shopping: 'Shopping',
     health: 'Health',
     hobby: 'Hobby',
+    entertainment: 'Entertainment',
     other: 'Other',
   },
 

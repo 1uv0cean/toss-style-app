@@ -29,6 +29,7 @@ interface CreateQuestionForm {
   options: Omit<QuestionOption, 'id' | 'votes' | 'voters'>[];
   bounty: number;
   duration: number;
+  category: string;
 }
 
 const BOUNTY_OPTIONS = [500, 1000, 2000, 3000, 5000];
@@ -39,6 +40,15 @@ const DURATION_OPTIONS = [
   { value: 12, label: '12시간' },
   { value: 24, label: '24시간' },
 ];
+const CATEGORY_OPTIONS = [
+  { value: 'FASHION', label: 'categories.fashion' },
+  { value: 'FOOD', label: 'categories.food' },
+  { value: 'LIFESTYLE', label: 'categories.lifestyle' },
+  { value: 'CAREER', label: 'categories.career' },
+  { value: 'ENTERTAINMENT', label: 'categories.entertainment' },
+  { value: 'SHOPPING', label: 'categories.shopping' },
+  { value: 'OTHER', label: 'categories.other' },
+];
 
 export default function CreateQuestionScreen() {
   const { isAuthenticated, isLoading } = useAuth();
@@ -48,6 +58,7 @@ export default function CreateQuestionScreen() {
     options: [{ text: '' }, { text: '' }],
     bounty: 1000,
     duration: 3,
+    category: 'OTHER',
   });
   const [loading, setLoading] = useState(false);
 
@@ -134,6 +145,7 @@ export default function CreateQuestionScreen() {
         options: validOptions,
         bounty: form.bounty,
         duration: form.duration,
+        category: form.category,
       };
 
       await questionService.createQuestion(request);
@@ -256,6 +268,37 @@ export default function CreateQuestionScreen() {
     </View>
   );
 
+  const renderCategorySection = () => (
+    <View style={styles.section}>
+      <Text style={styles.sectionTitle}>{t('question.category')}</Text>
+      <Text style={styles.sectionDescription}>
+        {t('question.categoryDescription')}
+      </Text>
+
+      <View style={styles.categoryContainer}>
+        {CATEGORY_OPTIONS.map((category) => (
+          <TouchableOpacity
+            key={category.value}
+            style={[
+              styles.categoryOption,
+              form.category === category.value && styles.categoryOptionSelected,
+            ]}
+            onPress={() => updateField('category', category.value)}
+          >
+            <Text
+              style={[
+                styles.categoryText,
+                form.category === category.value && styles.categoryTextSelected,
+              ]}
+            >
+              {t(category.label)}
+            </Text>
+          </TouchableOpacity>
+        ))}
+      </View>
+    </View>
+  );
+
   const renderDurationSection = () => (
     <View style={styles.section}>
       <Text style={styles.sectionTitle}>{t('question.setDuration')}</Text>
@@ -304,6 +347,7 @@ export default function CreateQuestionScreen() {
           {renderTitleSection()}
           {renderDescriptionSection()}
           {renderOptionsSection()}
+          {renderCategorySection()}
           {renderBountySection()}
           {renderDurationSection()}
 
@@ -475,6 +519,34 @@ const styles = StyleSheet.create({
     fontWeight: '500',
   },
   durationTextSelected: {
+    color: Colors.white,
+    fontWeight: '600',
+  },
+  categoryContainer: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: Spacing.sm,
+  },
+  categoryOption: {
+    paddingHorizontal: Spacing.md,
+    paddingVertical: Spacing.sm,
+    borderWidth: 1,
+    borderColor: Colors.gray200,
+    borderRadius: BorderRadius.md,
+    backgroundColor: Colors.white,
+    minWidth: 80,
+    alignItems: 'center',
+  },
+  categoryOptionSelected: {
+    borderColor: Colors.primary,
+    backgroundColor: Colors.primary,
+  },
+  categoryText: {
+    ...Typography.bodySmall,
+    color: Colors.gray700,
+    fontWeight: '500',
+  },
+  categoryTextSelected: {
     color: Colors.white,
     fontWeight: '600',
   },

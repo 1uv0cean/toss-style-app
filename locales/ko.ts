@@ -103,6 +103,7 @@ export default {
 
   question: {
     title: '질문 제목',
+    details: '질문 상세',
     description: '질문 설명',
     options: '선택지',
     bounty: '보상금',
@@ -133,6 +134,10 @@ export default {
     durationDescription: '투표 마감 시간을 설정해주세요',
     createSuccess: '질문이 성공적으로 생성되었습니다!',
     createFailed: '질문 생성에 실패했습니다',
+    categoryDescription: '질문의 카테고리를 선택해주세요',
+    notFound: '질문을 찾을 수 없습니다',
+    ownQuestion: '자신의 질문에는 투표할 수 없습니다',
+    votingClosed: '투표가 마감되었습니다',
   },
 
   voting: {
@@ -147,6 +152,7 @@ export default {
     reward: '보상',
     earned: '획득',
     voted: '투표 완료',
+    selectOption: '투표할 선택지를 골라주세요',
   },
 
   wallet: {
@@ -199,6 +205,7 @@ export default {
     shopping: '쇼핑',
     health: '건강',
     hobby: '취미',
+    entertainment: '엔터테인먼트',
     other: '기타',
   },
 

@@ -23,6 +23,7 @@ export interface Question {
   createdAt: Date;
   winningOptionId?: string;
   images?: string[];
+  currentUserVote?: string;
 }
 
 export interface QuestionOption {
@@ -50,6 +51,7 @@ export interface CreateQuestionRequest {
   options: Omit<QuestionOption, 'id' | 'votes' | 'voters'>[];
   bounty: number;
   duration: number; // in hours
+  category?: string;
   images?: string[];
 }
 

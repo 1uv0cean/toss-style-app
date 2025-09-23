@@ -8,9 +8,10 @@ import {
   RefreshControl,
   ActivityIndicator,
 } from 'react-native';
-import { router } from 'expo-router';
+import { router, useFocusEffect } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { StatusBar } from 'expo-status-bar';
+import { useCallback } from 'react';
 
 import { Question } from '../types/argo';
 import { useQuestions } from '../hooks/useQuestions';
@@ -60,6 +61,13 @@ export default function HomeScreen() {
   const handleCategoryPress = (categoryId: string) => {
     setSelectedCategory(categoryId);
   };
+
+  // Refresh when screen comes into focus (e.g., when returning from create question)
+  useFocusEffect(
+    useCallback(() => {
+      refresh();
+    }, [refresh])
+  );
 
   const renderHeader = () => (
     <View style={styles.header}>

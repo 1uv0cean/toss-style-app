@@ -52,7 +52,7 @@ export const questionService = {
       title: data.title,
       description: data.description,
       options: data.options.map(opt => ({ text: opt.text, image: opt.image })),
-      category: 'OTHER', // Default category, you can add category selection to UI
+      category: data.category || 'OTHER',
       bounty: data.bounty,
       images: data.images || []
     };

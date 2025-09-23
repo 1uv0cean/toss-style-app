@@ -1,0 +1,10 @@
+{
+  "name": "argo-users-lambda",
+  "version": "1.0.0",
+  "description": "Users Lambda for ARGO platform",
+  "main": "users.js",
+  "dependencies": {
+    "aws-sdk": "^2.1691.0",
+    "jsonwebtoken": "^9.0.2"
+  }
+}

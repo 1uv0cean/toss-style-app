@@ -19,6 +19,7 @@ import QuestionCard from '../components/features/QuestionCard';
 import Button from '../components/common/Button';
 import { Colors, Typography, Spacing } from '../constants';
 import { t } from '../locales';
+import { useAuthCheck } from '../hooks/useAuthCheck';
 
 const CATEGORIES = [
   { id: 'all', name: t('categories.all') },
@@ -30,6 +31,7 @@ const CATEGORIES = [
 
 export default function HomeScreen() {
   const [selectedCategory, setSelectedCategory] = useState('all');
+  const { requireAuth } = useAuthCheck();
 
   const {
     questions,
@@ -44,11 +46,15 @@ export default function HomeScreen() {
   });
 
   const handleQuestionPress = (question: Question) => {
-    router.push(`/question/${question.id}`);
+    requireAuth(() => {
+      router.push(`/question/${question.id}`);
+    });
   };
 
   const handleCreatePress = () => {
-    router.push('/create');
+    requireAuth(() => {
+      router.push('/create');
+    });
   };
 
   const handleCategoryPress = (categoryId: string) => {

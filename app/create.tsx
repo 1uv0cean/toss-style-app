@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import {
   View,
   Text,
@@ -20,6 +20,8 @@ import Button from '../components/common/Button';
 import BountyDisplay from '../components/features/BountyDisplay';
 import { Colors, Typography, Spacing, BorderRadius } from '../constants';
 import { t } from '../locales';
+import { useAuth } from '../contexts/AuthContext';
+import { mapErrorToLocaleKey } from '../utils/errorMapping';
 
 interface CreateQuestionForm {
   title: string;
@@ -39,6 +41,7 @@ const DURATION_OPTIONS = [
 ];
 
 export default function CreateQuestionScreen() {
+  const { isAuthenticated, isLoading } = useAuth();
   const [form, setForm] = useState<CreateQuestionForm>({
     title: '',
     description: '',
@@ -47,6 +50,21 @@ export default function CreateQuestionScreen() {
     duration: 3,
   });
   const [loading, setLoading] = useState(false);
+
+  useEffect(() => {
+    if (!isLoading && !isAuthenticated) {
+      Alert.alert(
+        t('auth.loginRequired'),
+        t('auth.loginRequiredMessage'),
+        [
+          {
+            text: t('common.confirm'),
+            onPress: () => router.replace('/(auth)/login'),
+          },
+        ]
+      );
+    }
+  }, [isAuthenticated, isLoading]);
 
   const updateField = <K extends keyof CreateQuestionForm>(
     field: K,
@@ -76,13 +94,13 @@ export default function CreateQuestionScreen() {
 
   const validateForm = (): boolean => {
     if (!form.title.trim()) {
-      Alert.alert(t('common.error'), '질문 제목을 입력해주세요.');
+      Alert.alert(t('common.error'), t('question.titleRequired'));
       return false;
     }
 
     const validOptions = form.options.filter(opt => opt.text.trim());
     if (validOptions.length < 2) {
-      Alert.alert(t('common.error'), '최소 2개의 선택지를 입력해주세요.');
+      Alert.alert(t('common.error'), t('question.optionsRequired'));
       return false;
     }
 
@@ -90,6 +108,20 @@ export default function CreateQuestionScreen() {
   };
 
   const handleSubmit = async () => {
+    if (!isAuthenticated) {
+      Alert.alert(
+        t('auth.loginRequired'),
+        t('auth.loginRequiredMessage'),
+        [
+          {
+            text: t('common.confirm'),
+            onPress: () => router.replace('/(auth)/login'),
+          },
+        ]
+      );
+      return;
+    }
+
     if (!validateForm()) return;
 
     setLoading(true);
@@ -108,13 +140,16 @@ export default function CreateQuestionScreen() {
 
       Alert.alert(
         t('common.success'),
-        '질문이 성공적으로 생성되었습니다!',
+        t('question.createSuccess'),
         [{ text: t('common.confirm'), onPress: () => router.back() }]
       );
     } catch (error) {
+      console.error('Create question error:', error);
+      const errorMessage = error instanceof Error ? error.message : t('errors.unknownError');
+      const errorKey = mapErrorToLocaleKey(errorMessage);
       Alert.alert(
-        t('common.error'),
-        error instanceof Error ? error.message : t('errors.unknownError')
+        t('question.createFailed'),
+        t(errorKey)
       );
     } finally {
       setLoading(false);
@@ -138,7 +173,7 @@ export default function CreateQuestionScreen() {
         style={styles.textInput}
         value={form.title}
         onChangeText={(text) => updateField('title', text)}
-        placeholder="예: 오늘 저녁 뭐 먹을까요?"
+        placeholder={t('question.titlePlaceholder')}
         multiline
         maxLength={100}
       />
@@ -153,7 +188,7 @@ export default function CreateQuestionScreen() {
         style={[styles.textInput, styles.textArea]}
         value={form.description}
         onChangeText={(text) => updateField('description', text)}
-        placeholder="질문에 대한 추가 설명을 입력해주세요 (선택사항)"
+        placeholder={t('question.descriptionPlaceholder')}
         multiline
         maxLength={300}
       />
@@ -196,7 +231,7 @@ export default function CreateQuestionScreen() {
     <View style={styles.section}>
       <Text style={styles.sectionTitle}>{t('question.setBounty')}</Text>
       <Text style={styles.sectionDescription}>
-        높은 보상금일수록 더 많은 사람들의 참여를 받을 수 있습니다
+        {t('question.bountyDescription')}
       </Text>
 
       <View style={styles.bountyContainer}>
@@ -225,7 +260,7 @@ export default function CreateQuestionScreen() {
     <View style={styles.section}>
       <Text style={styles.sectionTitle}>{t('question.setDuration')}</Text>
       <Text style={styles.sectionDescription}>
-        투표 마감 시간을 설정해주세요
+        {t('question.durationDescription')}
       </Text>
 
       <View style={styles.durationContainer}>
@@ -340,13 +375,21 @@ const styles = StyleSheet.create({
     borderColor: Colors.gray200,
     borderRadius: BorderRadius.sm,
     paddingHorizontal: Spacing.md,
-    paddingVertical: Spacing.md,
+    paddingTop: 0,
+    paddingBottom: 0,
+    height: 48,
     ...Typography.body,
     color: Colors.gray900,
     backgroundColor: Colors.white,
+    textAlignVertical: 'center',
+    includeFontPadding: false,
+    lineHeight: undefined,
   },
   textArea: {
     minHeight: 80,
+    height: 80,
+    paddingTop: Spacing.md,
+    paddingBottom: Spacing.md,
     textAlignVertical: 'top',
   },
   characterCount: {
@@ -362,6 +405,7 @@ const styles = StyleSheet.create({
   },
   optionInput: {
     flex: 1,
+    height: 48,
   },
   removeButton: {
     marginLeft: Spacing.sm,

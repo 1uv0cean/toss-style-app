@@ -24,6 +24,7 @@
   },
   "homepage": "https://github.com/1uv0cean/toss-style-app#readme",
   "dependencies": {
+    "@react-native-async-storage/async-storage": "^2.2.0",
     "babel-preset-expo": "^54.0.2",
     "expo": "^54.0.9",
     "expo-constants": "~18.0.9",
